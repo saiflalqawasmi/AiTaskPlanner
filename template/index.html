@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Task Manager & Planner (LangGraph)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border-radius: 12px; border: none; }
+        .badge-work { background-color: #0d6efd; }
+        .badge-study { background-color: #6f42c1; }
+        .badge-personal { background-color: #198754; }
+        .badge-high { background-color: #dc3545; }
+        .badge-medium { background-color: #fd7e14; }
+        .badge-low { background-color: #6c757d; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <header class="text-center mb-5">
+            <h1 class="fw-bold">AI Task Manager & Planner</h1>
+            <p class="text-muted">Orchestrated with <strong>LangGraph</strong> & Multi-Agent Reasoning Nodes</p>
+        </header>
+
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="card shadow-sm p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="task_input" class="form-label fw-semibold">Enter your raw tasks or agenda:</label>
+                            <textarea class="form-control" id="task_input" name="task_input" rows="4" required>{{ request.form.get('task_input', default_input) }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4 py-2">Generate Smart Plan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Summary Card -->
+                <div class="card shadow-sm p-4 mb-4 border-start border-4 border-primary">
+                    <h5 class="fw-bold text-primary">Summary</h5>
+                    <p class="mb-0 text-dark">{{ result.summary }}</p>
+                </div>
+
+                <!-- Subtasks & Categories Table -->
+                <div class="card shadow-sm p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Subtask Breakdown & Classification</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Task Title</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in result.subtasks %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td class="fw-semibold">{{ item.title }}</td>
+                                    <td class="text-muted">{{ item.description }}</td>
+                                    <td>
+                                        {% set cat = item.category | lower %}
+                                        <span class="badge {% if cat == 'work' %}badge-work{% elif cat == 'study' %}badge-study{% else %}badge-personal{% endif %}">
+                                            {{ item.category or 'General' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% set prio = item.priority | lower %}
+                                        <span class="badge {% if prio == 'high' %}badge-high{% elif prio == 'medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                            {{ item.priority or 'Medium' }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Generated Smart Plan -->
+                <div class="card shadow-sm p-4 border-start border-4 border-success">
+                    <h5 class="fw-bold text-success mb-3">Smart Execution Plan</h5>
+                    <div style="white-space: pre-wrap;" class="text-secondary">{{ result.smart_plan }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

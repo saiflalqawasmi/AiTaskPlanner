@@ -16,6 +16,7 @@ parser = StrOutputParser()
 summary_prompt = PromptTemplate.from_template(
     "Summarize the following text concisely in 2-3 sentences:\n\n{text}"
 )
+
 summary_chain = summary_prompt | llm | parser
 
 def count_words(summary_text: str) -> int:
